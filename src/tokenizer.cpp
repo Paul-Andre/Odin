@@ -239,10 +239,11 @@ enum TokenFlag : u8 {
 };
 
 struct Token {
-	TokenKind kind;
-	u8        flags;
-	String    string;
-	TokenPos  pos;
+	TokenKind      kind;
+	u8             flags;
+	String         string;
+	TokenPos       pos;
+  InternedString interned;
 };
 
 Token empty_token = {Token_Invalid};
@@ -701,6 +702,7 @@ gb_internal void tokenizer_get_token(Tokenizer *t, Token *token, int repeat=0) {
 		}
 
 		token->string.len = t->curr - token->string.text;
+    token->interned = interner_intern(&interner, token->string);
 
 		// NOTE(bill): Heavily optimize to make it faster to find keywords
 		if (1 < token->string.len && token->string.len <= max_keyword_size && keyword_indices[token->string.len]) {
